@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mural TI - INPROPLAST</title>
+<style>
+  :root{
+    --bg:#f3f6f2;
+    --wood-1:#000000;
+    --wood-2:#78bdf5;
+    --leaf-1:#1821a1;
+    --leaf-2:#69a2e4;
+    --accent:#caa86b;
+    --glass: rgba(231, 249, 255, 0.85);
+    --muted:#242121;
+    --card-shadow: 0 8px 24px rgba(18,18,18,0.12);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+
+  /* Page layout */
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 20% 25%, rgba(184, 226, 199, 0.35), transparent 45%),
+      radial-gradient(circle at 80% 75%, rgba(190, 169, 158, 0.45), transparent 50%),
+      linear-gradient(135deg, #dde7f5 0%, #abc1f0 35%, #9cc2fa 65%, #8bb0ff 100%);
+    background-attachment: fixed;
+    color:#123;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+  }
+
+  header{
+    padding:36px 6%;
+    display:flex;
+    align-items:center;
+    gap:20px;
+  }
+
+  .brand { display:flex; align-items:center; gap:14px; }
+  .logo {
+    width:84px;
+    height:84px;
+    border-radius:20px;
+    padding:6px;
+    background:
+      linear-gradient(145deg, #474fc0, hsl(226, 90%, 51%));
+    box-shadow:
+      0 8px 20px rgba(0,0,0,0.25),
+      inset 0 0 0 3px rgba(255,255,255,0.15),
+      inset 0 0 12px rgba(0,0,0,0.25);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .logo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:14px;
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.2);
+    transition: transform .4s ease;
+  }
+
+  .logo:hover img{
+    transform: scale(1.05);
+  }
+
+  .title {
+    font-size:34px;
+    line-height:1;
+    color:var(--wood-1);
+    font-weight:800;
+    letter-spacing: -0.6px;
+    text-shadow: 0 3px 0 rgba(255,255,255,0.25);
+  }
+  .subtitle { color:var(--muted); margin-top:6px; font-size:16px; }
+
+  main{
+    padding: 18px 6% 120px;
+    display:grid;
+    grid-template-columns: 1.5fr 320px;
+    gap:28px;
+    align-items:start;
+  }
+
+  /* MURAL */
+  .mural {
+    background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(250,250,248,0.95));
+    border-radius:16px;
+    padding:28px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(120,90,60,0.06);
+  }
+  .mural-header { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+  .mural-title { display:flex;flex-direction:column; }
+  .mural-title h2 { margin:0; font-size:26px; color:var(--wood-1); }
+  .mural-title p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+
+  .mural-grid {
+    margin-top:18px;
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:22px;
+    perspective: 1200px;
+  }
+
+  @media (max-width: 900px){
+    .mural-grid{ grid-template-columns: 1fr; }
+  }
+
+  .card {
+    position:relative;
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), var(--glass));
+    border-radius:16px;
+    padding:18px;
+    box-shadow: 0 10px 25px rgba(12,12,12,0.08);
+    border-left: 6px solid var(--leaf-1);
+    display:flex;flex-direction:column;gap:10px;
+    min-height:170px;
+    cursor:pointer;
+    outline: none;
+    transform-style: preserve-3d;
+    transition:
+      transform .35s cubic-bezier(.2,.9,.2,1),
+      box-shadow .35s ease,
+      border-color .25s ease,
+      opacity .28s ease;
+    will-change: transform;
+    opacity: 0;
+    animation: cardFadeIn .48s ease forwards;
+  }
+
+  @keyframes cardFadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+  .card:hover, .card:focus {
+    transform: rotateX(4deg) rotateY(-4deg) scale(1.05);
+    box-shadow: 0 25px 60px rgba(12,12,12,0.18);
+    border-left: 6px solid var(--leaf-2);
+    z-index: 10;
+  }
+  .card:active { transform: scale(0.98); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+
+  .card::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:16px;
+    background: linear-gradient(135deg, rgba(96,179,126,0.12), transparent);
+    opacity:0;
+    transition:opacity .3s ease;
+    pointer-events:none;
+  }
+  .card:hover::after { opacity:1; }
+
+  .card .icon {
+    width:56px;height:56px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;color:#fff;font-weight:700;
+    background: linear-gradient(135deg,var(--leaf-1), var(--leaf-2));
+    flex-shrink:0;
+    transform: translateZ(24px);
+  }
+  .card h3 { margin:0; font-size:18px; color:var(--wood-1); transform: translateZ(18px); }
+  .card p { margin:0;color:var(--muted); font-size:14px; line-height:1.45; transform: translateZ(14px); }
+
+  .syntax {
+    display:inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;
+    font-size:12px;
+    background: rgba(30,107,58,0.06);
+    color: var(--leaf-1);
+    padding:6px 8px;
+    border-radius:8px;
+    border: 1px solid rgba(30,107,58,0.10);
+    margin-top:8px;
+  }
+
+  .tech-decor { position:absolute; top:8px; right:8px; width:76px; height:76px; opacity:.12; pointer-events:none; transform: rotate(12deg); }
+
+  /* thumbnail inside card */
+  .card img.card-thumb {
+    display:block;
+    width:100%;
+    height:auto;
+    max-height:160px;
+    object-fit:cover;
+    margin-top:10px;
+    border-radius:10px;
+    border: 1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+
+  .rightcol { position:relative; top:0; display:flex; flex-direction:column; gap:16px; }
+  .quickinfo { background: linear-gradient(180deg,#fff, #f9f6f2); border-radius:12px;padding:16px;box-shadow: var(--card-shadow); border:1px solid rgba(120,90,60,0.05); }
+  .quickinfo h4 { margin:0 0 8px 0; color:var(--wood-1); }
+  .quickinfo p { margin:0;color:var(--muted);font-size:14px; }
+
+  /* Chat bubble */
+  .chat-bubble {
+    position:fixed;
+    right:26px;
+    bottom:26px;
+    z-index:999;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:12px;
+  }
+  .bubble-button{
+    width:84px;height:84px;border-radius:999px;
+    box-shadow: 0 10px 30px rgba(18,18,18,0.2);
+    background: linear-gradient(135deg,var(--leaf-1), var(--leaf-2));
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;border:4px solid rgba(255,255,255,0.9);
+    transition:transform .18s ease;
+    position:relative;
+    overflow:visible;
+  }
+  .bubble-button:hover{ transform:translateY(-6px) rotate(-2deg); }
+
+  .bubble-avatar { width:68px; height:68px; border-radius:50%; display:block; object-fit:cover; border:2px solid rgba(255,255,255,0.2); }
+  .chat-avatar { width:56px; height:56px; border-radius:50%; display:block; object-fit:cover; border:2px solid rgba(255,255,255,0.18); box-shadow:0 8px 22px rgba(0,0,0,0.12); }
+
+  /* Chat window */
+  .chat-window {
+    width:360px; max-width:calc(100vw - 48px);
+    border-radius:14px; overflow:hidden;
+    background: linear-gradient(180deg,#ffffff, #fbfff9);
+    box-shadow: 0 30px 80px rgba(10,10,10,0.28);
+    border: 1px solid rgba(90,60,40,0.06);
+    transform-origin: bottom right;
+    opacity:0;
+    visibility:hidden;
+    transform: translateY(20px) scale(.98);
+  }
+  .chat-window.open { opacity:1; visibility:visible; transform: translateY(0) scale(1); transition: all .28s cubic-bezier(.2,.9,.2,1); }
+
+  .chat-header{
+    display:flex;gap:12px;align-items:center;padding:12px 14px;background:
+    linear-gradient(90deg,var(--wood-2), var(--leaf-1));
+    color:#fff;
+  }
+  .chat-header .identity { font-weight:700; font-size:15px; }
+  .chat-body { padding:12px; max-height:360px; overflow:auto; background: linear-gradient(180deg, rgba(245,249,244,0.6), rgba(255,255,255,0.7)); }
+  .msg { display:flex; gap:10px; margin-bottom:12px; align-items:flex-end; }
+  .msg.bot { justify-content:flex-start; }
+  .msg.user { justify-content:flex-end; }
+  .msg .bubble { max-width:78%; padding:10px 12px; border-radius:12px; font-size:14px; line-height:1.35; }
+  .msg.bot .bubble { background: linear-gradient(180deg,#fff,#f3fff4); border:1px solid rgba(30,107,58,0.08); color:var(--wood-1); }
+  .msg.user .bubble { background: linear-gradient(180deg,#1e6b3a,#2b8c4e); color:#fff; border:1px solid rgba(0,0,0,0.05); }
+
+  .chat-footer { padding:10px;border-top:1px dashed rgba(20,20,20,0.03); display:flex;gap:8px; align-items:center;background:transparent; }
+  .chat-footer .note { flex:1; border-radius:12px; padding:8px 10px; font-size:14px; color:var(--muted); }
+
+  .options { display:flex;flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .opt-btn { background: rgba(30,107,58,0.08); border: 1px solid rgba(30,107,58,0.12); padding:8px 10px; border-radius:999px; cursor:pointer; color:var(--leaf-1); font-weight:600; font-size:13px; }
+  .opt-btn:hover{ background: rgba(30,107,58,0.12); transform: translateY(-2px); transition:all .12s ease; }
+
+  .small-btn { background:transparent;border:none;color:#fff;cursor:pointer;font-weight:700;font-size:13px;padding:6px; }
+
+  .muted { color:var(--muted); font-size:13px; }
+  footer{ padding:40px 6%; color:var(--muted); font-size:13px; text-align:center; }
+
+  @media (max-width:980px){
+    main{ grid-template-columns: 1fr; padding-bottom:160px; }
+    .rightcol{ order:2; }
+    .chat-window{ right:0; left:0; margin:0 auto; bottom:120px; }
+  }
+
+  /* Modal (glassmorphism) */
+  .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); z-index: 2000; backdrop-filter: blur(6px) saturate(110%); -webkit-backdrop-filter: blur(6px) saturate(110%); }
+  .overlay.show { display: flex; }
+
+  @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  .modal { width: min(920px, 94vw); max-height: 86vh; overflow:auto; border-radius: 16px; padding: 22px; box-shadow: 0 30px 80px rgba(10,10,10,0.45); border: 1px solid rgba(255,255,255,0.12); background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04)); backdrop-filter: blur(10px) saturate(120%); -webkit-backdrop-filter: blur(10px) saturate(120%); color: #fff; animation: modalIn .26s cubic-bezier(.2,.9,.2,1); transform-origin: center; position: relative; display:flex; flex-direction:column; gap:12px; padding-bottom: 18px; }
+  .modal .modal-header{ display:flex;align-items:center;gap:12px; }
+  .modal .modal-title{ font-size:20px;font-weight:800;color: #fff; line-height:1; }
+  .modal .modal-tag{ font-size:13px; color: rgba(255,255,255,0.8); }
+  .modal .modal-body{ background: transparent; color: rgba(255,255,255,0.95); font-size:15px; line-height:1.6; padding-top:6px; }
+  .modal .close-modal{ position:absolute; top:12px; right:12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); color:#fff; border-radius:8px; padding:6px 8px; cursor:pointer; font-weight:700; }
+  .modal .modal-icon { width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px; background: linear-gradient(135deg,var(--leaf-1), var(--leaf-2)); box-shadow: 0 8px 30px rgba(12,12,12,0.18); flex-shrink:0; }
+
+  /* image inside modal */
+  .modal .modal-body img.detail-image {
+    display:block;
+    max-width:100%;
+    height:auto;
+    margin-top:12px;
+    border-radius:12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .modal::-webkit-scrollbar, .overlay::-webkit-scrollbar { height:8px; width:8px; }
+  .modal::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius:8px; border: 1px solid rgba(255,255,255,0.02); }
+
+  .visually-hidden { position:absolute!important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap; }
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">
+      <!-- Reemplaza "logo.png" por la ruta real de tu imagen -->
+      <img src="logo.png" alt="logo INPROPLAST"
+        onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 84 84%22><rect width=%2284%22 height=%2284%22 rx=%2218%22 fill=%237a4f34/><text x=%2250%25%22 y=%2252%25%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2228%22 font-family=%22Arial%22 dy=%22.3em%22>MA</text></svg>';">
+    </div>
+
+    <div>
+      <div class="title">SISTEMAS - INPROPLAST</div>
+      <div class="subtitle">Comunicados oficiales del área de Sistemas • Prevención de amenazas cibernéticas • Buenas prácticas digitales</div>
+    </div>
+  </div>
+
+  <div style="margin-left:auto; text-align:right;">
+    <div class="muted">Fecha y hora: <strong id="lastUpdate">—</strong></div>
+  </div>
+</header>
+
+<main>
+  <section class="mural" aria-labelledby="mural-title">
+    <div class="mural-header">
+      <div class="mural-title">
+        <h2 id="mural-title">Centro de Seguridad Digital</h2>
+        <p>Haz clic en cualquier tarjeta para ver más información.</p>
+      </div>
+      <div class="muted">Mural • Inproplast</div>
+    </div>
+
+    <div class="mural-grid" id="muralGrid" role="list">
+      <!-- Tarjetas generadas por JS -->
+    </div>
+  </section>
+
+  <aside class="rightcol">
+    <div class="quickinfo">
+      <h4>Recordatorio rápido</h4>
+      <p><strong>¿Sospechas de un correo?</strong> No hagas clic en enlaces. Revisa el dominio y confirma vía otro canal. Usa <em>Jordan Bot</em> para guías rápidas o comunicate con el área de Sistemas.</p>
+    </div>
+
+    <aside class="rightcol">
+    <div class="quickinfo">
+      <h4>📌 Anuncios importantes</h4>
+      <p><strong>30 de noviembre</strong><br>  Día Mundial de la Ciberseguridad </p>
+    </div>
+    
+
+    <div class="quickinfo">
+      <h4>Consejos Tecnológicos</h4>
+      <p class="muted">En esta sección encontrarás recomendaciones prácticas para el uso correcto de las herramientas tecnológicas de la empresa. Aquí compartimos buenas prácticas de seguridad, sugerencias para mejorar el rendimiento de tu equipo y consejos para prevenir problemas comunes. Nuestro objetivo es ayudarte a trabajar de manera más eficiente y segura.</p>
+    </div>
+  </aside>
+</main>
+
+<!-- Chat Bubble -->
+<div class="chat-bubble" aria-hidden="false">
+  <div id="chatWindow" class="chat-window" role="dialog" aria-label="Jordan Bot">
+    <div class="chat-header">
+      <div style="width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,0.18);box-shadow:0 8px 22px rgba(0,0,0,0.12)">
+        <img src="person.png" alt="Avatar" class="chat-avatar"
+             onerror="this.onerror=null; /* si falla carga fallback svg */ this.src='data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;56&quot; height=&quot;56&quot; viewBox=&quot;0 0 24 24&quot; fill=%22none%22 stroke=%22%23fff%22 stroke-width=&quot;1.4%22 stroke-linecap=&quot;round%22 stroke-linejoin=&quot;round%22><circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;3&quot;/><path d=&quot;M6 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1&quot;/></svg>';">
+      </div>
+
+      <div style="flex:1">
+        <div class="identity">Jordan Bot</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.9)">Ayuda rápida en ciberseguridad y prácticas TI</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="small-btn" id="homeBtn">🔙 Volver al inicio</button>
+        <button class="small-btn" id="closeBtn" title="Cerrar">✖</button>
+      </div>
+    </div>
+
+    <div class="chat-body" id="chatBody" aria-live="polite">
+      <!-- Mensajes se inyectan aquí -->
+    </div>
+
+    <!-- CAMBIO: eliminé el campo de texto y el botón "Enviar" para que la interacción sea solo por botones -->
+    <div class="chat-footer">
+      <div class="note">Selecciona una opción con los botones que aparecen en la conversación para que Jordan bot pueda interactuar contigo.</div>
+    </div>
+  </div>
+
+  <div class="bubble-button" id="bubbleOpen" title="Abrir Jordan Bot" aria-haspopup="dialog" aria-expanded="false">
+    <img src="bot.png" alt="Bot" class="bubble-avatar"
+         onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;68&quot; height=&quot;68&quot; viewBox=&quot;0 0 24 24&quot; fill=%22none%22 stroke=%22%23fff%22 stroke-width=&quot;1.6%22 stroke-linecap=&quot;round%22 stroke-linejoin=&quot;round%22><circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;3&quot;/><path d=&quot;M6 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1&quot;/></svg>';">
+  </div>
+</div>
+
+<!-- Modal overlay (glassmorphism) -->
+<div id="detailOverlay" class="overlay" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="modal" role="document" aria-labelledby="modalTitle">
+    <button class="close-modal" id="closeModalBtn" title="Cerrar">✖</button>
+    <div class="modal-header">
+      <div class="modal-icon" id="modalIcon">🔔</div>
+      <div style="flex:1">
+        <div class="modal-title" id="modalTitle">Título</div>
+        <div class="modal-tag" id="modalTag">Categoría</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="content-text" id="modalContent">Contenido del anuncio...</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>© Industria procesadora de plastico • Departamento de sistemas — Mural Interactivo</div>
+</footer>
+
+<script>
+/*
+  ============================
+  EDITA AQUÍ: contenido del mural
+  (no toques la lógica a menos que sepas lo que haces)
+  Coloca las 4 imágenes dentro de la carpeta "img/" con estos nombres:
+  - img/anuncio1.jpg
+  - img/anuncio2.jpg
+  - img/anuncio3.jpg
+  - img/anuncio4.jpg
+*/
+const muralData = [
+  {
+    id: 'anuncio1',
+    title: 'Correos falsos con dominio similar',
+    excerpt: 'Correos que intentan suplantar la identidad de Inproplast con dominios alterados.',
+    content: 'En este tipo de ataque, los delincuentes envían correos electrónicos que aparentan ser de la empresa, pero utilizan un dominio ligeramente modificado para engañar al usuario. Por ejemplo, en lugar de “@procesadora.pe.” pueden usar algo como “@pr0cesadora.pe” o cambiar una letra casi imperceptible. A simple vista parece legítimo, pero en realidad es un intento de suplantación. Una situación real podría ser recibir un correo urgente del “área administrativa” solicitando que actualices una cuenta bancaria para realizar un pago a un proveedor. El mensaje puede incluir el logo de la empresa y una redacción formal, lo que genera confianza. Sin embargo, si no se revisa cuidadosamente el remitente, se podría terminar enviando dinero a una cuenta fraudulenta. Por eso es importante verificar siempre el dominio completo del correo, desconfiar de mensajes que generen urgencia y confirmar directamente con la persona o área correspondiente antes de realizar cualquier acción sensible.',
+    tag: 'Seguridad',
+    iconType: 'password',
+    image: 'img/anuncio1.jpg'
+  },
+  {
+    id: 'anuncio2',
+    title: 'Archivos PDF y adjuntos sospechosos',
+    excerpt: 'Facturas falsas y documentos urgentes pueden comprometer la seguridad.',
+    content: 'Los archivos adjuntos, especialmente los PDF o documentos de Office, pueden contener enlaces maliciosos o instrucciones para descargar programas dañinos. Muchas veces llegan como supuestas facturas, órdenes de compra o documentos “urgentes”. Un ejemplo común es recibir un correo que indica que hay una factura pendiente y que, si no se revisa de inmediato, se aplicará una penalidad. El usuario abre el PDF y encuentra un enlace que lo lleva a una página falsa donde se le pide ingresar sus credenciales corporativas. En ese momento, sin darse cuenta, entrega su usuario y contraseña a los atacantes. También puede ocurrir que el archivo adjunto contenga macros o programas ocultos que instalen software malicioso al abrirlo. La recomendación es no abrir archivos de remitentes desconocidos, verificar siempre con el proveedor si realmente envió el documento y evitar habilitar contenido activo o macros sin confirmación del área de TI.',
+    tag: 'Correo',
+    iconType: 'mail',
+    image: 'img/anuncio2.jpg'
+  },
+  {
+    id: 'anuncio3',
+    title: 'Riesgo: Ransomware (qué es y qué hacer)',
+    excerpt: 'Qué es, cómo actúa y medidas de prevención.',
+    content: 'El ransomware es un tipo de malware que bloquea o cifra la información de una computadora o servidor, exigiendo un pago para recuperar el acceso. Generalmente ingresa a través de un correo malicioso, un enlace infectado o la descarga de un archivo comprometido. Una situación real podría comenzar cuando un colaborador descarga un archivo creyendo que es un reporte importante. Al ejecutarlo, el sistema comienza a cifrar silenciosamente los archivos. Minutos después, aparece un mensaje indicando que toda la información ha sido bloqueada y que se debe pagar una suma de dinero para obtener la clave de desbloqueo. Esto puede paralizar completamente las operaciones de la empresa. Para prevenirlo, es fundamental no abrir enlaces sospechosos, mantener el antivirus actualizado, realizar copias de seguridad periódicas y reportar inmediatamente cualquier comportamiento extraño del equipo, como lentitud inusual o archivos que no se pueden abrir.',
+    tag: 'Amenaza',
+    iconType: 'ransom',
+    image: 'img/anuncio3.jpg'
+  },
+  {
+    id: 'anuncio4',
+    title: 'Uso seguro de USB',
+    excerpt: 'Solo equipos autorizados y verificados deben conectarse a la red corporativa.',
+    content: 'El uso de dispositivos USB no autorizados representa un riesgo importante, ya que pueden contener virus o programas maliciosos que se ejecutan automáticamente al conectarlos al equipo. Un caso frecuente es cuando alguien encuentra una memoria USB y la conecta por curiosidad, o cuando un proveedor externo entrega información en un dispositivo sin haber sido previamente verificado. Si ese USB está infectado, podría instalar un malware en la red corporativa en cuestión de segundos. También existe el riesgo de fuga de información si se copian datos sensibles en dispositivos no controlados. Por ello, solo deben utilizarse memorias autorizadas por la empresa, previamente escaneadas con antivirus, y evitar conectar dispositivos personales a equipos corporativos. Ante cualquier duda, es recomendable consultar con el área de TI antes de usar un dispositivo externo.',
+    tag: 'Hardware',
+    iconType: 'usb',
+    image: 'img/anuncio4.jpg'
+  }
+];
+
+
+const chatTree = {
+  root: {
+    id: 'root',
+    text: '👋 Hola — soy Jordan Bot. Aprende ciberseguridad práctica para la empresa con pasos concretos y ejemplos. Elige un tema:',
+    options: [
+      { label: 'Buenas prácticas en la empresa', next: 'practicas' },
+      { label: 'Identificar un correo sospechoso', next: 'correo' },
+      { label: 'Enlaces y archivos peligrosos', next: 'enlaces' },
+      { label: 'Cómo reportar un incidente', next: 'reportar' },
+      { label: 'Uso seguro del correo corporativo', next: 'correoCorp' },
+      { label: 'Uso correcto del equipo de la empresa', next: 'equipo' },
+      { label: 'Seguridad en trabajo remoto', next: 'remoto' }
+    ]
+  },
+
+  /* ---------- Buenas prácticas ---------- */
+  practicas: {
+    id: 'practicas',
+    text: 'Acciones simples que reducen la mayoría de riesgos en la empresa. Son pasos claros que todos podemos aplicar cada día.',
+    options: [
+      { label: 'Contraseñas seguras', next: 'contraseñas' },
+      { label: 'Navegación segura', next: 'navegacion' },
+      { label: 'Uso seguro de USB', next: 'usb' }
+    ]
+  },
+
+  contraseñas: {
+    id: 'contraseñas',
+    text: 'NO repitas la misma contraseña en varios servicios. Si una cuenta se "filtra" (es decir, su contraseña es robada en otro sitio), los atacantes intentan usar esa contraseña en tu correo o sistemas de la empresa.',
+    options: [
+      { label: 'Ejemplo real', next: 'contra-ejemplo' },
+      { label: 'Cómo crear una contraseña segura', next: 'contra-crear' },
+      { label: '¿Qué significa "filtrarse"?', next: 'significado-filtrarse' }
+    ]
+  },
+
+  'contra-ejemplo': {
+    id: 'contra-ejemplo',
+    text: 'Ejemplo: registras tu misma contraseña en una tienda online. La tienda es hackeada y publican usuarios/contraseñas. Los atacantes prueban esos datos en servicios corporativos y acceden si usas la misma contraseña.',
+    options: []
+  },
+
+  'contra-crear': {
+    id: 'contra-crear',
+    text: 'Crea frases largas y fáciles de recordar: por ejemplo "TrabajoEnLima2026!". Usa mínimo 12 caracteres. Evita compartirla por WhatsApp o dejarla escrita junto a tu equipo.',
+    options: []
+  },
+
+  'significado-filtrarse': {
+    id: 'significado-filtrarse',
+    text: '"Filtrarse" significa que datos (usuario/contraseña) fueron robados de un sitio y publicados o vendidos. Cuando eso pasa, otras empresas y usuarios pueden estar en riesgo si reutilizan contraseñas.',
+    options: []
+  },
+
+  /* ---------- Navegación segura ---------- */
+  navegacion: {
+    id: 'navegacion',
+    text: 'Antes de ingresar usuario o contraseña verifica la dirección web. Muchos fraudes usan páginas que parecen reales pero no lo son.',
+    options: [
+      { label: 'Qué es una web falsa (ejemplo)', next: 'falsa-ejemplo' },
+      { label: 'Resumen práctico', next: 'nave-final' },
+      { label: '¿Qué significa "dominio"?', next: 'significado-dominio' }
+    ]
+  },
+
+  'falsa-ejemplo': {
+    id: 'falsa-ejemplo',
+    text: 'Ejemplo: ves un correo con enlace a "empresa-login.com" que luce igual al sitio oficial. Si escribes manualmente "empresa.com" y es diferente, la primera es falsa. No ingreses datos en sitios así.',
+    options: []
+  },
+
+  'nave-final': {
+    id: 'nave-final',
+    text: 'Regla rápida: escribe la URL tú mismo, usa marcadores para sitios oficiales y comprueba que la página tenga certificado (candado) antes de iniciar sesión.',
+    options: []
+  },
+
+  'significado-dominio': {
+    id: 'significado-dominio',
+    text: 'Dominio = el nombre principal de una web (ej: "empresa.com"). Fraudes cambian letras o añaden palabras para parecer iguales a simple vista.',
+    options: []
+  },
+
+  /* ---------- USB y malware ---------- */
+  usb: {
+    id: 'usb',
+    text: 'NO conectes USB encontrados o de origen desconocido en equipos de la empresa. Pueden instalar programas que roban o dañan información.',
+    options: [
+      { label: 'Qué puede pasar (ejemplo)', next: 'usb-ejemplo' },
+      { label: 'Qué hacer si encuentras un USB', next: 'usb-final' },
+      { label: '¿Qué significa "malware"?', next: 'significado-malware' }
+    ]
+  },
+
+  'usb-ejemplo': {
+    id: 'usb-ejemplo',
+    text: 'Ejemplo: un USB con un archivo que parece foto pero contiene un programa. Al abrirlo, instala software que puede cifrar archivos o enviar información a terceros.',
+    options: []
+  },
+
+  'usb-final': {
+    id: 'usb-final',
+    text: 'Entrega el USB a TI para análisis en un equipo aislado. No lo abras por curiosidad ni lo conectes a tu PC de trabajo.',
+    options: []
+  },
+
+  'significado-malware': {
+    id: 'significado-malware',
+    text: 'Malware = software malicioso: virus, troyanos o programas que roban datos, cifran archivos (ransomware) o permiten acceso no autorizado.',
+    options: []
+  },
+
+  /* ---------- Correo y phishing ---------- */
+  correo: {
+    id: 'correo',
+    text: 'El correo es la vía más común para ataques. El término habitual es "phishing": correos que intentan engañarte para robar datos o dinero.',
+    options: [
+      { label: 'Señales claras de correo malicioso', next: 'correo-signos' },
+      { label: 'Si hice clic, qué hago ahora', next: 'correo-quehacer' },
+      { label: '¿Qué significa "phishing"?', next: 'significado-phishing' }
+    ]
+  },
+
+  'correo-signos': {
+    id: 'correo-signos',
+    text: 'Señales: ofrece dinero o pide urgencia, solicita credenciales, adjunta archivos raros o tiene errores ortográficos. Si hay presión para actuar rápido, desconfía.',
+    options: []
+  },
+
+  'correo-quehacer': {
+    id: 'correo-quehacer',
+    text: 'Si hiciste clic: desconecta la red (si es necesario), informa a TI, no borres pruebas y cambia tus contraseñas desde otro equipo seguro si ingresaste credenciales.',
+    options: []
+  },
+
+  'significado-phishing': {
+    id: 'significado-phishing',
+    text: 'Phishing = intento de engañarte (por correo, SMS o llamada) para que des información personal o hagas transferencias. Siempre verifica por otro canal.',
+    options: []
+  },
+
+  /* ---------- Enlaces y documentos ---------- */
+  enlaces: {
+    id: 'enlaces',
+    text: 'Los enlaces y los documentos adjuntos pueden ejecutar acciones ocultas. Aprende a identificar riesgo y cuándo pedir ayuda a TI.',
+    options: [
+      { label: 'Cómo revisar un enlace antes de abrir', next: 'enlaces-ej' },
+      { label: 'Archivos que piden activar macros', next: 'enlaces-pdf' },
+      { label: '¿Qué significa "macro"?', next: 'significado-macro' }
+    ]
+  },
+
+  'enlaces-ej': {
+    id: 'enlaces-ej',
+    text: 'Pasa el cursor sobre el enlace para ver la URL real. En móvil, mantén presionado y copia la dirección. Si no coincide con la web oficial, no abras.',
+    options: []
+  },
+
+  'enlaces-pdf': {
+    id: 'enlaces-pdf',
+    text: 'Si un documento pide "activar macros" para ver contenido, no lo actives hasta confirmarlo con TI. Las macros son pequeñas instrucciones que pueden ejecutar código en tu PC.',
+    options: []
+  },
+
+  'significado-macro': {
+    id: 'significado-macro',
+    text: 'Macro = instrucciones automatizadas dentro de Word/Excel. Pueden ser útiles, pero también pueden contener código malicioso si vienen de fuentes no confiables.',
+    options: []
+  },
+
+  /* ---------- Reportar incidentes ---------- */
+  reportar: {
+    id: 'reportar',
+    text: 'Reportar rápido ayuda a contener incidentes. No temas reportar: mejor avisar y revisar que ignorar un problema.',
+    options: [
+      { label: 'Qué información incluir', next: 'reportar-info' },
+      { label: 'Qué no hacer al reportar', next: 'reportar-nohacer' },
+      { label: 'Resumen claro', next: 'reportar-final' }
+    ]
+  },
+
+  'reportar-info': {
+    id: 'reportar-info',
+    text: 'Incluye: fecha/hora, captura de pantalla, remitente, asunto del mensaje, acciones realizadas (ej: "hice clic"), y qué equipo se usó.',
+    options: []
+  },
+
+  'reportar-nohacer': {
+    id: 'reportar-nohacer',
+    text: 'No difundas el incidente en canales públicos ni intentes "arreglarlo" por tu cuenta. Evita borrar evidencia antes de que TI la revise.',
+    options: []
+  },
+
+  'reportar-final': {
+    id: 'reportar-final',
+    text: 'Reporte claro + evidencia = respuesta más rápida. Siempre sigue las instrucciones de TI hasta que confirmen que todo está seguro.',
+    options: []
+  },
+
+  /* ---------- Uso seguro del correo corporativo (últimos 3: ahora con 2 opciones) ---------- */
+  correoCorp: {
+    id: 'correoCorp',
+    text: 'Usa tu correo empresarial solo para trabajo. Evita registrarte en servicios personales con él para reducir riesgo de filtraciones y spam corporativo.',
+    options: [
+      { label: 'Riesgo real (ejemplo)', next: 'correoCorp-ej' },
+      { label: '¿Qué significa "registro inseguro"?', next: 'significado-registro' }
+    ]
+  },
+
+  'correoCorp-ej': {
+    id: 'correoCorp-ej',
+    text: 'Ejemplo: registras el correo corporativo en un sitio de ofertas. El sitio es hackeado y publican correos; tu empresa podría recibir correos maliciosos o perder reputación.',
+    options: []
+  },
+
+  'significado-registro': {
+    id: 'significado-registro',
+    text: '"Registro inseguro" significa usar tu correo en sitios sin controles de seguridad; si esos sitios se comprometen, tus datos pueden quedar expuestos.',
+    options: []
+  },
+
+  /* ---------- Uso correcto del equipo de la empresa ---------- */
+  equipo: {
+    id: 'equipo',
+    text: 'El equipo que entrega la empresa es para trabajo. Mantén políticas simples: no instalar software no autorizado y no modificar configuraciones de seguridad.',
+    options: [
+      { label: 'Qué NO hacer (ejemplos)', next: 'equipo-ej' },
+      { label: '¿Qué es "antivirus"?', next: 'significado-antivirus' }
+    ]
+  },
+
+  'equipo-ej': {
+    id: 'equipo-ej',
+    text: 'No instales programas sin autorización, no uses cracks ni descargas de sitios dudosos, y no desactives el antivirus. Estas acciones ponen en riesgo a toda la empresa.',
+    options: []
+  },
+
+  'significado-antivirus': {
+    id: 'significado-antivirus',
+    text: 'Antivirus = programa que ayuda a detectar y eliminar software malicioso. Desactivarlo permite que virus o programas peligrosos se instalen sin ser detectados.',
+    options: []
+  },
+
+  /* ---------- Seguridad en trabajo remoto ---------- */
+  remoto: {
+    id: 'remoto',
+    text: 'Trabajar desde casa requiere medidas simples: usar redes seguras, proteger la pantalla y mantener herramientas de trabajo separadas de lo personal.',
+    options: [
+      { label: 'Buenas prácticas en casa (ejemplos)', next: 'remoto-ej' },
+      { label: '¿Qué es "WiFi público" y por qué evitarlo?', next: 'significado-wifi' }
+    ]
+  },
+
+  'remoto-ej': {
+    id: 'remoto-ej',
+    text: 'Ejemplos prácticos: usa la WiFi de casa con contraseña, habilita bloqueo de pantalla automático, y evita abrir sistemas internos desde redes públicas (cafés, aeropuertos).',
+    options: []
+  },
+
+  'significado-wifi': {
+    id: 'significado-wifi',
+    text: 'WiFi público = red compartida en lugares públicos. Es insegura porque otros usuarios pueden interceptar tu tráfico. Para acceder a sistemas sensibles usa una red privada o VPN autorizada por TI.',
+    options: []
+  }
+
+}; 
+
+
+/* ======= No edites debajo si no quieres romper la página ======= */
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Render mural
+  const muralGrid = document.getElementById('muralGrid');
+  muralGrid.innerHTML = '';
+
+  muralData.forEach((item, idx) => {
+    const el = document.createElement('article');
+    el.className = 'card';
+    el.style.animationDelay = `${idx * 80}ms`;
+    el.setAttribute('data-id', item.id);
+    el.setAttribute('role','listitem');
+    el.setAttribute('tabindex','0');
+
+    const shortSyntax = makeShortSyntax(item);
+
+    el.innerHTML = `
+      <svg class="tech-decor" viewBox="0 0 100 100" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 70 H30 M30 70 V55" />
+          <circle cx="35" cy="55" r="1.6" />
+          <path d="M60 20 H80 M60 20 V35" />
+          <circle cx="60" cy="35" r="1.6" />
+          <path d="M45 45 H55" />
+        </g>
+      </svg>
+
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div class="icon" aria-hidden="true">${getIconSVG(item.iconType)}</div>
+        <div style="flex:1;min-width:0">
+          <h3>${escapeHtml(item.title)}</h3>
+          <div class="syntax" aria-hidden="true">${escapeHtml(shortSyntax)}</div>
+          <p class="muted" style="margin-top:8px;">${escapeHtml(item.tag)} • ${escapeHtml(truncate(item.excerpt, 80))}${item.excerpt && item.excerpt.length>80?'...':''}</p>
+        </div>
+      </div>
+
+      <div class="card-actions" style="margin-top:auto;display:flex;gap:8px;align-items:center;justify-content:flex-end">
+        <button class="opt-btn" data-action="openModal" aria-label="Ver detalles de ${escapeHtml(item.title)}">Ver detalles</button>
+      </div>
+    `;
+
+    // if item.image provided, create a thumbnail and insert it before actions
+    if (item.image) {
+      const thumb = document.createElement('img');
+      thumb.className = 'card-thumb';
+      thumb.alt = item.title || 'imagen';
+      thumb.src = item.image;
+      thumb.onerror = function(){
+        this.onerror = null;
+        // small inline svg fallback for thumbnail
+        this.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='400'><rect width='100%' height='100%' fill='%23eee'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%23666' font-size='20'>Imagen no disponible</text></svg>";
+      };
+      const actions = el.querySelector('.card-actions');
+      if (actions) {
+        actions.parentNode.insertBefore(thumb, actions);
+      } else {
+        el.appendChild(thumb);
+      }
+    }
+
+    el.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        el.classList.add('pressed');
+        setTimeout(()=> el.classList.remove('pressed'), 220);
+        showDetail(item);
+      }
+      if (ev.key === 'ArrowRight') {
+        const next = el.nextElementSibling;
+        if (next) next.focus();
+      }
+      if (ev.key === 'ArrowLeft') {
+        const prev = el.previousElementSibling;
+        if (prev) prev.focus();
+      }
+    });
+
+    el.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action="openModal"]');
+      if (btn) { showDetail(item); return; }
+      showDetail(item);
+    });
+
+    el.addEventListener('mouseover', () => {
+      el.setAttribute('aria-label', item.title + ' — haz click para ver detalles');
+    });
+
+    muralGrid.appendChild(el);
+  });
+
+  document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+
+  const bubbleOpen = document.getElementById('bubbleOpen');
+  const chatWindow = document.getElementById('chatWindow');
+  const chatBody = document.getElementById('chatBody');
+  const closeBtn = document.getElementById('closeBtn');
+  const homeBtn = document.getElementById('homeBtn');
+
+  let history = [];
+  let currentNodeId = 'root';
+
+  function openChat(){ chatWindow.classList.add('open'); bubbleOpen.setAttribute('aria-expanded','true'); goToNode('root', true); }
+  function closeChat(){ chatWindow.classList.remove('open'); bubbleOpen.setAttribute('aria-expanded','false'); }
+
+  bubbleOpen.addEventListener('click', () => {
+    if (chatWindow.classList.contains('open')) { closeChat(); } else { openChat(); }
+  });
+  closeBtn.addEventListener('click', closeChat);
+  homeBtn.addEventListener('click', () => goToNode('root', true));
+
+  function goToNode(nodeId, resetHistory=false){
+    if (resetHistory) history = [];
+    if (currentNodeId) { if (!resetHistory && currentNodeId) history.push(currentNodeId); }
+    currentNodeId = nodeId;
+    renderNode(nodeId);
+  }
+
+  function goBack(){
+    if (history.length>0) { const prev = history.pop(); currentNodeId = prev; renderNode(prev); } else { goToNode('root', true); }
+  }
+
+  function renderNode(nodeId){
+    chatBody.innerHTML = '';
+    const node = chatTree[nodeId];
+    if (!node) { appendBotMessage('Disculpa, no encuentro esa sección. Volviendo al inicio.'); goToNode('root', true); return; }
+    appendBotMessage(node.text);
+    if (node.options && node.options.length){
+      const optionsWrap = document.createElement('div');
+      optionsWrap.className = 'options';
+      node.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.innerText = opt.label;
+        btn.addEventListener('click', () => { goToNode(opt.next); });
+        optionsWrap.appendChild(btn);
+      });
+      chatBody.appendChild(optionsWrap);
+    } else {
+      const footer = document.createElement('div');
+      footer.style.marginTop = '8px';
+      footer.innerHTML = `
+        <div class="options">
+          <button class="opt-btn" onclick="(function(){const ev=new Event('goHome');window.dispatchEvent(ev);})();">🔙 Volver al inicio</button>
+          <button class="opt-btn" onclick="(function(){const ev=new CustomEvent('suggest', {detail: '¿Puedes profundizar más?' });window.dispatchEvent(ev);})();">📩 Necesito orientación personalizada </button>
+        </div>
+      `;
+      chatBody.appendChild(footer);
+    }
+    setTimeout(()=> chatBody.scrollTop = chatBody.scrollHeight, 80);
+  }
+
+  function appendBotMessage(text){
+    const m = document.createElement('div');
+    m.className = 'msg bot';
+    // escapamos texto para evitar inyección
+    m.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+    chatBody.appendChild(m);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  window.addEventListener('goHome', () => goToNode('root', true));
+  window.addEventListener('suggest', (e) => {
+    appendBotMessage('Si tu caso es específico, escribe o contacta a TI directamente.\n\nJordan TI — Cel: 970845344 \n\nGracias por usar el chatbot.');
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (isModalOpen()) { closeModal(); } else { closeChat(); }
+    }
+    if (e.key === 'Backspace' && chatWindow.classList.contains('open')) { e.preventDefault(); goBack(); }
+  });
+
+  window.goBack = goBack;
+
+  const overlay = document.getElementById('detailOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalContent = document.getElementById('modalContent');
+  const modalTag = document.getElementById('modalTag');
+  const modalIcon = document.getElementById('modalIcon');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+
+  function isModalOpen(){ return overlay.classList.contains('show'); }
+  function openModal(){ overlay.classList.add('show'); overlay.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; closeModalBtn.focus(); }
+  function closeModal(){ overlay.classList.remove('show'); overlay.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) { closeModal(); } });
+  closeModalBtn.addEventListener('click', closeModal);
+
+  function showDetail(item){
+    modalTitle.textContent = item.title || 'Anuncio';
+    modalTag.textContent = item.tag || '';
+    // insert escaped content
+    modalContent.innerHTML = `<div>${escapeHtml(item.content || '')}</div>`;
+
+    // remove previous image if any
+    const existing = modalContent.querySelector('img.detail-image');
+    if (existing) existing.remove();
+
+    if (item.image) {
+      const img = document.createElement('img');
+      img.className = 'detail-image';
+      img.alt = `${item.title || 'imagen'}`;
+      img.src = item.image;
+      img.onerror = function(){
+        this.onerror = null;
+        this.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='400'><rect width='100%25' height='100%25' fill='%23ddd'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23666' font-size='22'>Imagen no disponible</text></svg>";
+      };
+      modalContent.appendChild(img);
+    }
+
+    modalIcon.innerHTML = getIconSVG(item.iconType);
+    openModal();
+  }
+
+  function escapeHtml(str){
+    if (!str && str!==0) return '';
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+
+  function getIconSVG(type){
+    switch(type){
+      case 'ransom': return '&#128274;'; // candado
+      case 'mail': return '&#128231;'; // sobre
+      case 'usb': return '&#128187;'; // usb/pc
+      case 'password': return '&#128272;'; // llave
+      case 'alert': return '&#9888;'; // advertencia
+      default: return '&#9889;';
+    }
+  }
+
+  function truncate(str, n){
+    if (!str) return '';
+    return str.length <= n ? str : str.slice(0, n);
+  }
+
+  function makeShortSyntax(item){
+    const tag = item.tag || 'info';
+    let hint = '';
+    switch(item.iconType){
+      case 'password': hint = 'Dominios | Remitente'; break;
+      case 'mail': hint = 'Adjuntos | Links'; break;
+      case 'ransom': hint = 'Archivos dudosos | Macros'; break;
+      case 'usb': hint = 'Autorizados | Dispositivos Externos'; break;
+      default: hint = truncate(item.excerpt || '', 36);
+    }
+    return `[${tag}] ${hint}`;
+  }
+
+});
+</script>
+
+</body>
+</html>
